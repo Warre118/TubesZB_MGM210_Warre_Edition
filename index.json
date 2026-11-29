@@ -1,6 +1,6 @@
 {
  "schema": 2,
- "generated": "2026-11-14T15:02:49Z",
+ "generated": "2026-11-29T21:21:33Z",
  "device": "tubeszb-mgm210",
  "title": "TubesZB MGM210 2022",
  "channels": [
@@ -27,21 +27,21 @@
     "version_code": 700500100001
    },
    "latest": {
-    "version": "9.1.1.1",
-    "file": "tubeszb-mgm210_zigbee_ncp_9.1.1.1.gbl",
-    "url": "https://raw.githubusercontent.com/Warre118/TubesZB_MGM210_Warre_Edition/firmware/zigbee_ncp/latest/tubeszb-mgm210_zigbee_ncp_9.1.1.1.gbl",
-    "sha256": "184cbc33b64d86bc9ea2585ee73d52beff6713e60a5791cf18e6aab9159acec3",
-    "md5": "2fecb7c7ee40b214a4b9b7c5241eeb9c",
-    "size": 249120,
+    "version": "9.1.1.2",
+    "file": "tubeszb-mgm210_zigbee_ncp_9.1.1.2.gbl",
+    "url": "https://raw.githubusercontent.com/Warre118/TubesZB_MGM210_Warre_Edition/firmware/zigbee_ncp/latest/tubeszb-mgm210_zigbee_ncp_9.1.1.2.gbl",
+    "sha256": "c8dac3bb929cb039b0896a60d57f2b1c3a9d67502cc6040d4f782b664cf65e11",
+    "md5": "2cfd87d03d81d2bf6712e179fe473c0e",
+    "size": 249360,
     "baudrate": 115200,
     "flow_control": "none",
     "sdk": "simplicity_sdk:2026.6.1",
     "experimental": false,
-    "release_summary": "Zigbee coordinator (EmberZNet NCP) 9.1.1.1 \u00b7 Simplicity SDK 2026.6.1 \u00b7 main@28cd284",
+    "release_summary": "Zigbee coordinator (EmberZNet NCP) 9.1.1.2 (was 9.1.1.1) \u00b7 Simplicity SDK 2026.6.1 \u00b7 main@3bde94c",
     "release_url": "https://github.com/Warre118/TubesZB_MGM210_Warre_Edition/blob/firmware/zigbee_ncp/latest/RELEASE_NOTES.md",
-    "published": "2026-11-12T20:20:38Z",
-    "stack_version": "9.1.1.1",
-    "version_code": 900100100101
+    "published": "2026-11-29T21:19:54Z",
+    "stack_version": "9.1.1.2",
+    "version_code": 900100100201
    }
   },
   "openthread_rcp": {
