@@ -12,7 +12,7 @@ from esphome.const import CONF_UPDATE_INTERVAL
 
 CODEOWNERS = ["@Warre118"]
 DEPENDENCIES = ["http_request", "uart"]
-AUTO_LOAD = ["json", "text_sensor"]
+AUTO_LOAD = ["json", "sha256", "text_sensor"]
 
 efr32_radio_ns = cg.esphome_ns.namespace("efr32_radio")
 Efr32RadioUpdate = efr32_radio_ns.class_("Efr32RadioUpdate", update.UpdateEntity, cg.PollingComponent)

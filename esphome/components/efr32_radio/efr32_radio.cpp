@@ -3,13 +3,13 @@
 #include <cctype>
 #include <cstring>
 
+#include <esp_idf_version.h>
 #include <esp_ota_ops.h>
 #include <esp_partition.h>
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <mbedtls/base64.h>
 #include <mbedtls/pk.h>
-#include <mbedtls/sha256.h>
 
 #include "esphome/core/application.h"
 #include "esphome/core/hal.h"
@@ -17,6 +17,7 @@
 #include "esphome/core/log.h"
 #include "esphome/components/json/json_util.h"
 #include "esphome/components/network/util.h"
+#include "esphome/components/sha256/sha256.h"
 #ifdef USE_WEBSERVER
 #include "esphome/components/web_server_base/web_server_base.h"
 #endif
@@ -55,6 +56,16 @@ static const char *firmware_label(const std::string &fw) {
   if (fw == "zigbee_router")
     return "Zigbee router";
   return "Zigbee coordinator (EmberZNet NCP)";
+}
+
+// Is this an EC key that can verify an ECDSA signature?
+static bool is_ecdsa_key(const mbedtls_pk_context *pk) {
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(6, 0, 0)
+  // mbedTLS 4 (IDF 6) removed mbedtls_pk_can_do() and the MBEDTLS_PK_* key types
+  return mbedtls_pk_can_do_psa(pk, PSA_ALG_ECDSA(PSA_ALG_SHA_256), PSA_KEY_USAGE_VERIFY_HASH) == 1;
+#else
+  return mbedtls_pk_can_do(pk, MBEDTLS_PK_ECKEY) == 1;
+#endif
 }
 
 static uint16_t crc16_xmodem(const uint8_t *data, size_t len) {
@@ -479,13 +490,16 @@ bool Efr32RadioUpdate::verify_(const std::string &data, const std::string &sig_b
                             b64.size()) != 0)
     return false;
   uint8_t hash[32];
-  if (mbedtls_sha256(reinterpret_cast<const uint8_t *>(data.data()), data.size(), hash, 0) != 0)
-    return false;
+  sha256::SHA256 sha;
+  sha.init();
+  sha.add(reinterpret_cast<const uint8_t *>(data.data()), data.size());
+  sha.calculate();
+  sha.get_bytes(hash);
   mbedtls_pk_context pk;
   mbedtls_pk_init(&pk);
   bool ok = mbedtls_pk_parse_public_key(&pk, reinterpret_cast<const uint8_t *>(this->public_key_),
                                         strlen(this->public_key_) + 1) == 0 &&
-            mbedtls_pk_can_do(&pk, MBEDTLS_PK_ECKEY) &&
+            is_ecdsa_key(&pk) &&
             mbedtls_pk_verify(&pk, MBEDTLS_MD_SHA256, hash, sizeof(hash), sig, sig_len) == 0;
   mbedtls_pk_free(&pk);
   return ok;
@@ -646,9 +660,8 @@ bool Efr32RadioUpdate::download_(const Offer &o) {
     this->fail_("download failed");
     return false;
   }
-  mbedtls_sha256_context sha;
-  mbedtls_sha256_init(&sha);
-  mbedtls_sha256_starts(&sha, 0);
+  sha256::SHA256 sha;
+  sha.init();
   uint8_t buf[1024];
   uint32_t got = 0, last = millis();
   bool ok = true;
@@ -660,7 +673,7 @@ bool Efr32RadioUpdate::download_(const Offer &o) {
         ok = false;
         break;
       }
-      mbedtls_sha256_update(&sha, buf, n);
+      sha.add(buf, n);
       got += n;
       App.feed_wdt();
     } else if (r == http_request::HttpReadLoopResult::COMPLETE) {
@@ -670,17 +683,12 @@ bool Efr32RadioUpdate::download_(const Offer &o) {
     }
   }
   c->end();
-  uint8_t digest[32];
-  mbedtls_sha256_finish(&sha, digest);
-  mbedtls_sha256_free(&sha);
-  char hex[65];
-  for (int i = 0; i < 32; i++)
-    snprintf(hex + 2 * i, 3, "%02x", digest[i]);
+  sha.calculate();
   if (!ok || got != o.size) {
     this->fail_("download incomplete");
     return false;
   }
-  if (strcasecmp(hex, o.sha256.c_str()) != 0) {
+  if (o.sha256.size() != 64 || !sha.equals_hex(o.sha256.c_str())) {
     this->fail_("downloaded image does not match the signed checksum; not flashed");
     return false;
   }
