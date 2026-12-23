@@ -11,7 +11,7 @@
 #  - Web login with a first-run "Create login" dialog (warre_auth.h, next to this config): the
 #    username/password are set on the page itself and kept in flash, not in this file.
 #  - internal_temperature left out: reports "NA" on this older ESP32.
-#  - Radio firmware updates (components/efr32_radio, next to this config): an update entity that
+#  - Radio firmware updates (components/efr32_radio, fetched from GitHub): an update entity that
 #    offers the build of the selected channel (stable / latest) and stack (Zigbee
 #    coordinator / Thread / Zigbee router, the router with join and leave buttons)
 #    from the "firmware" branch of this repository, with release notes, and flashes the EFR32 from
@@ -52,8 +52,10 @@ esphome:
 
 external_components:
   - source:
-      type: local
-      path: components
+      type: git
+      url: https://github.com/Warre118/TubesZB_MGM210_Warre_Edition
+      ref: main
+      path: esphome/components
     components: [efr32_radio]
 
 esp32:
@@ -92,7 +94,8 @@ api:
 ota:
   platform: esphome
   id: my_ota
-  password: !secret tubeszb_ota_password
+  # Uses the API key. Coming from older firmware? See "First install over older firmware" in the README.
+  encryption:
 
 safe_mode:
 

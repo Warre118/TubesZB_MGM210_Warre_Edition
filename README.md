@@ -37,13 +37,28 @@ docs/
 Requires **ESPHome 2026.10 or newer** (`uart_tcp`).
 
 1. Copy `esphome/tubeszb-efr32-mgm210-2022.yaml`, `esphome/tubeszb-webui.js` **and**
-   `esphome/warre_auth.h` into your ESPHome config folder (side by side) and put `tubeszb_api_key` and `tubeszb_ota_password` in your
-   `secrets.yaml` (see `secrets.example.yaml`). Reuse your existing keys and the link with Home
-   Assistant keeps working.
+   `esphome/warre_auth.h` into your ESPHome config folder (side by side) and put `tubeszb_api_key` in your
+   `secrets.yaml` (see `secrets.example.yaml`). Reuse your existing key and the link with Home
+   Assistant keeps working. ESPHome fetches the `efr32_radio` component from this repository.
 2. Adjust `allowed_ips` (default `192.168.2.0/24`) to your own network.
 3. ESPHome → *Install* → *Wirelessly*. The TCP port stays **6638**: ZHA or Zigbee2MQTT notice nothing.
 
-Afterwards `http://<name>.local/` shows **TubesZB MGM210 Warre Edition**, centred, with the groups in
+**First install over older firmware.** OTA uploads are encrypted with the API key; there is no OTA
+password any more. Firmware built with ESPHome older than 2026.9, or without an API key, cannot
+receive an encrypted upload and ESPHome then refuses to send it. For that one install, use:
+
+```yaml
+ota:
+  platform: esphome
+  id: my_ota
+  password: !secret tubeszb_ota_password   # only if the current firmware has an OTA password
+  encryption:
+    allow_plaintext_upload: true
+```
+
+Afterwards remove `password` and `allow_plaintext_upload` (keep `encryption:`) and install again.
+
+When it is done, `http://<name>.local/` shows **TubesZB MGM210 Warre Edition**, centred, with the groups in
 pairs of equal height (one column on a narrow screen). Everything is always shown; there is no
 *Show All* button.
 
